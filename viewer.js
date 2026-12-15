@@ -24,6 +24,10 @@ function updatePlace(id) {
   $('other-place').value = quick ? '' : id;
 }
 
+function syncGumButton() {
+  $('gum-tree').textContent = scene?.gumVisible === false ? '显示桉树' : '隐藏桉树';
+}
+
 function showPlant(id, focus = false) {
   selected = plantIds.has(id) ? id : null;
   $('selected-name').textContent = names.get(selected) || '';
@@ -32,6 +36,7 @@ function showPlant(id, focus = false) {
   if (!focus) return;
   stopRide(true);
   updatePlace('');
+  scene.tags(true);
   if (records.has(id)) scene.lookAtRecord(records.get(id));
   else scene.focusPlant(id);
 }
@@ -40,7 +45,9 @@ function go(id) {
   stopRide(true);
   showPlant(null);
   updatePlace(id);
-  scene.preset(id);
+  scene.tags(id !== 'triangle');
+  if (id === 'triangle') scene.lookAtRecord(records.get('L25'));
+  else scene.preset(id);
 }
 
 function drawPlants() {
@@ -146,6 +153,10 @@ $('plant-query').addEventListener('input', drawPlants);
 $('clear-plant').addEventListener('click', () => showPlant(null));
 for (const button of places) button.addEventListener('click', () => go(button.dataset.place));
 $('other-place').addEventListener('change', event => { if (event.target.value) go(event.target.value); });
+$('gum-tree').addEventListener('click', () => {
+  scene.setGumVisible(!scene.gumVisible);
+  syncGumButton();
+});
 $('reset').addEventListener('click', () => go('all'));
 $('zoom-in').addEventListener('click', () => scene.zoom(1.24));
 $('zoom-out').addEventListener('click', () => scene.zoom(1 / 1.24));
@@ -157,6 +168,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopR
 try {
   scene = createGardenScene($('scene'), {
     limitMobileResolution: matchMedia('(pointer: coarse)').matches,
+    birdOnZoom: false,
     code: id => id,
     display: id => names.get(id) || id,
     onSelect: (id, fromModel) => { if (plantIds.has(id)) showPlant(id, !fromModel); },
@@ -167,12 +179,13 @@ try {
       $('bird').textContent = active ? '返回原视角' : '鸟瞰';
       $('bird').setAttribute('aria-pressed', String(active));
       $('zoom-out').disabled = limit;
+      syncGumButton();
     }
   });
   scene.update(gardenModel, null);
   const start = location.hash.slice(1);
   if (plantIds.has(start)) showPlant(start, true);
-  else go(Object.hasOwn(gardenViews, start) ? start : 'all');
+  else go(start === 'triangle' || Object.hasOwn(gardenViews, start) ? start : 'all');
   for (const id of ['places', 'camera-tools', 'gesture', 'visit-actions']) $(id).hidden = false;
   $('model-preview').hidden = true;
 } catch (error) {

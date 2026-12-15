@@ -187,7 +187,7 @@ function overheadPose(source,world,record,aspect,automatic){
  return {aim:focus,az:heading,el:topAngle,radius:clamp(distance,overheadNear,limit),limit,fov:lens,pin,clearCanopy}
 }
 globalThis.gardenOverhead={pose:overheadPose,near:overheadNear,fit:birdFit};
-globalThis.createGardenScene=function(container,{onSelect,onExplore,onMessage,onFail,onBird,code,display,limitMobileResolution=false}={}){
+globalThis.createGardenScene=function(container,{onSelect,onExplore,onMessage,onFail,onBird,code,display,limitMobileResolution=false,birdOnZoom=true}={}){
  const T=THREE,renderer=new T.WebGLRenderer({alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
  const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
  const software=ext&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
@@ -633,13 +633,13 @@ globalThis.createGardenScene=function(container,{onSelect,onExplore,onMessage,on
   if(!trip)markAt(null);
   if(bird){
    const next=radius/k;
-   if(next<overheadNear&&bird.source.mode!=='all'){returnFromBird();return}
+   if(birdOnZoom&&next<overheadNear&&bird.source.mode!=='all'){returnFromBird();return}
    radius=clamp(next,overheadNear,bird.limit);
    onBird?.(true,radius>=bird.limit)
   }else{
    const next=zoomScale*k;
    // Once the lens is wide, gain distance by physically lifting the camera.
-   if(k<1&&((eyeMode&&next<fov/96)||(mode==='point'&&next<.55))){
+   if(birdOnZoom&&k<1&&((eyeMode&&next<fov/96)||(mode==='point'&&next<.55))){
     wheelLog=0;toggleBird(true);return
    }
    zoomScale=clamp(next,eyeMode?fov/96:.55,eyeMode?Math.min(3,fov/24):6)

@@ -218,7 +218,7 @@ globalThis.makeGround=function(ctx){
  floors.push(road);
  // Leave room for the low slope under the deck. Never show the top
  // of the cutaway plinth through the soil when it falls below -60.5.
- plate([[0,-18],...street.slice(1).reverse()],-65,-60.5,groundColor,true,[rect(650,19,268,228)]);
+ plate([[0,-18],...street.slice(1).reverse()],-65,-60.5,groundColor,true,[rect(619.9,19,298.1,228)]);
  bind('C04');seed('entry');
  // F44–45, V08 00:15 and V10. Cut the gardenia bed out of the brick
  // apron. Both the channel at the top and the grille at the garage sill
@@ -1953,10 +1953,9 @@ globalThis.makeGround=function(ctx){
  // walkway, whereas the beam seats approach the soil when climbing toward
  // the short side of the deck. No columns are hidden by camera tricks.
  bind('D1');
- const rearY=(x,z)=>{
+ const lowerDeckGrade=(x,z)=>{
   // V09 05:19–06:06 and the reverse pass 07:45–07:59. The garden keeps
-  // descending *along* the exposed deck edge. Only the joists need the
-  // steeper cut beneath them, not the outside path past the white pot.
+  // descending along the exposed deck edge, past the white pot.
   const east=clamp(x-622,0,178),down=clamp(323-z,0,160);
   const bench=landing-2.2-.159*east-.046*clamp(x-800,0,135);
   const outer=T.MathUtils.smoothstep(x,634,780);
@@ -1976,17 +1975,20 @@ globalThis.makeGround=function(ctx){
   // zero before the rear planting and at every edge of the cutaway.
   const lowReturn=T.MathUtils.smoothstep(x,655,731)*(1-T.MathUtils.smoothstep(x,820,rearEdge))*
    T.MathUtils.smoothstep(z,24,108)*(1-T.MathUtils.smoothstep(z,152,241));
-  const underDeck=Math.max(toe,slope)-16.5*lowReturn;
-  // V09 07:02–07:16: the soil passes the pier, the exposed lattice
-  // and both jasmines in one grade. Fade out the cut *under* the deck
-  // before it reaches the short side. These are visual anchors only.
-  if(z>=222)return underDeck;
-  // The wall foot is almost level in the owner's correction. Retain a
-  // little drainage fall at the jasmine, not a bank against the house.
-  const side=T.MathUtils.smoothstep(x,690,745);
+  return Math.max(toe,slope)-16.5*lowReturn;
+ };
+ const rearY=(x,z)=>{
+  const lower=lowerDeckGrade(x,z);
+  if(z>=326||x>=748&&z>=58)return lower;
   const verge=landing-75.6-.036*clamp(x-620,0,110)+.22*Math.sin(.101*x+.046*z)+.14*Math.cos(.137*z-.052*x);
-  const bank=lerp(verge,underDeck,side);
-  const grade=lerp(bank,underDeck,T.MathUtils.smoothstep(z,107,222));
+  // The owner confirmed that the soil along the wall is only slightly
+  // above the soil under C, even inside the pier line. Follow the same
+  // longitudinal grade, rejoining the entrance apron at the far end.
+  const adjacent=lowerDeckGrade(738,z);
+  const upper=adjacent+3.15+.26*Math.cos(x*.13-z*.08);
+  const wallGrade=lerp(verge,upper,T.MathUtils.smoothstep(z,38,91));
+  const wallWeight=(1-T.MathUtils.smoothstep(x,707,748))*(1-T.MathUtils.smoothstep(z,289,326));
+  const grade=lerp(lower,wallGrade,wallWeight);
   // Meet the thin model base along the open end, also underneath the
   // brushwood. Walking, planting, pier feet and soil use this same field.
   return lerp(-59.98,grade,T.MathUtils.smoothstep(z,-4,58))
@@ -2010,7 +2012,9 @@ globalThis.makeGround=function(ctx){
  for(const [start,pitch,n] of [[0,1,58],[58,59,65],[59*66-1,-1,58],[59*65,-59,65]]){
   for(let k=0;k<n;k++){
    const a=V().fromBufferAttribute(pos,start+pitch*k),b=V().fromBufferAttribute(pos,start+pitch*(k+1));
-   skirtVertices.push(a.x,a.y,a.z,b.x,b.y,b.z,b.x,-61,b.z,a.x,a.y,a.z,b.x,-61,b.z,a.x,-61,a.z)
+   const footA=Math.min(a.y,-61),footB=Math.min(b.y,-61);
+   if(footA===a.y&&footB===b.y)continue;
+   skirtVertices.push(a.x,a.y,a.z,b.x,b.y,b.z,b.x,footB,b.z,a.x,a.y,a.z,b.x,footB,b.z,a.x,footA,a.z)
   }
  }
  const skirt=new T.BufferGeometry();

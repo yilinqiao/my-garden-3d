@@ -19,8 +19,10 @@ globalThis.buildHome=function({T,inst,segment,mesh,V,seed,range,tint,pot,lily,bi
  box(465,84,160,310,152,320,render);
  // Carry the plinth down to the foot of the lattice at the short side.
  box(465,-26.25,160,309.8,69.5,319.8,stone);
+ box(614,-68.88,143,11.8,16.24,246,stone);
  box(465,11,160,312,3,322,0xd7d2bd);
  for(let i=-54;i<=6;i+=10)box(465,i,160,310,.52,320,0x888976);
+ for(const y of [-64,-74])back(143,y,0,245.9,.46,.12,0x888976);
  box(465,155,160,311,7,321,0xc2bca8);
  // Pale reveals and dark slide tracks set the position of each pane. The
  // reflected surfaces deliberately stay behind the white aluminium profiles.
@@ -400,17 +402,14 @@ globalThis.buildHome=function({T,inst,segment,mesh,V,seed,range,tint,pot,lily,bi
  // B — the grille runs along the house face, perpendicular to the
  // short fascia. Keep the entire span between the pier and wall open.
  const grilleTop=upper-17,grilleStart=40,grilleEnd=130;
- const grilleBottom=rearY(622,grilleStart)-1;
+ const grilleBottom=Math.min(...Array.from({length:31},(_,i)=>rearY(622,grilleStart+i*3)))-1;
  box(620.55,(grilleTop+grilleBottom)*.5,(grilleStart+grilleEnd)*.5,.68,grilleTop-grilleBottom,grilleEnd-grilleStart,0x393128);
  for(let z=grilleStart;z<=grilleEnd;z+=3){
   const bottom=rearY(622,z)-.83;
   box(622,(grilleTop+bottom)*.5,z,.74,grilleTop-bottom,1.15,0xada48d)
  }
- for(let y=grilleTop-.48;y>grilleBottom;y-=3.02){
-  let end=grilleEnd;
-  while(end>grilleStart&&rearY(623,end)>y+.83)end-=.5;
-  if(end>grilleStart)box(622.67,y,(grilleStart+end)*.5,.71,1.04,end-grilleStart+1.1,0xbdb199)
- }
+ for(let y=grilleTop-.48;y>grilleBottom;y-=3.02)
+  box(622.67,y,(grilleStart+grilleEnd)*.5,.71,1.04,grilleEnd-grilleStart+1.1,0xbdb199);
  // Small loose section leaning against that same grille at 07:12.
  const panel=(u,v)=>[627.3-.26*v,rearY(627,47+u)-.6+v,47+u+.035*v];
  for(let i=0;i<7;i++)beam(panel(i*2.8,0),panel(i*2.8,14.9),.75,0x968774,.55);
