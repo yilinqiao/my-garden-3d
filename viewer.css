@@ -13,8 +13,8 @@ header,nav{display:flex;align-items:center;gap:6px;padding:8px 18px}
 header{justify-content:space-between;border-bottom:1px solid var(--line)}
 h1{display:flex;align-items:center;gap:8px;margin:0;font-size:clamp(17px,3vw,25px);font-weight:680;white-space:nowrap}
 h1 svg{width:clamp(20px,4vw,27px)}
-nav{display:grid;grid-template-columns:minmax(0,1fr) auto auto;border-bottom:1px solid var(--line)}
-.quick-places{display:flex;gap:4px}
+nav{border-bottom:1px solid var(--line)}
+.quick-places{display:flex;gap:4px;align-items:center}
 nav button,nav select{background:transparent}
 nav select{max-width:150px;text-overflow:ellipsis}
 nav select,#gum-tree{border-color:var(--line);background:var(--surface)}
@@ -63,17 +63,22 @@ h2{margin:0;font-size:21px}
 @media(max-width:650px){
   header,nav{padding:5px 7px;gap:2px}
   nav button,nav select{padding:0 7px;font-size:13px}
-  nav{grid-template-columns:1fr 1fr;row-gap:4px}
-  .quick-places{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+  .quick-places{width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
   .quick-places button{padding-inline:2px}
-  nav select{justify-self:start}
-  #gum-tree{justify-self:end}
+  nav select{width:100%;min-width:0;padding-inline:2px}
   header button{padding:0 9px;font-size:14px}
   dialog{inset:auto 6px max(6px,env(safe-area-inset-bottom));width:auto;max-width:none;height:min(70dvh,580px);padding:12px}
   .camera-tools{bottom:8px;right:7px}
   .gesture{bottom:18px;left:7px;padding:4px;font-size:11px}
   .photo-quality{display:none}
 }
-@media(max-width:355px){.gesture{bottom:67px}.walk-pad{bottom:100px}#ride-track{bottom:96px}body:has(#ride-track:not([hidden])) .walk-pad{bottom:138px}}
+@media(max-width:355px){
+  nav{padding-inline:5px}
+  .quick-places{gap:0}
+  h1{gap:4px;font-size:16px}
+  h1 svg{width:18px}
+  header button{padding-inline:6px;font-size:13px}
+  .gesture{bottom:67px}.walk-pad{bottom:100px}#ride-track{bottom:96px}body:has(#ride-track:not([hidden])) .walk-pad{bottom:138px}
+}
 @media(pointer:coarse){.photo-quality{display:none}}
 @media(max-height:455px) and (min-width:651px){header,nav{padding-block:1px}.photo-quality{right:12px;top:auto;bottom:67px}}

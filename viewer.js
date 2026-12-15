@@ -134,7 +134,7 @@ function showFallback() {
   scene?.dispose();
   scene = null;
   $('scene').replaceChildren();
-  for (const id of ['places', 'camera-tools', 'gesture', 'ride', 'selection']) $(id).hidden = true;
+  for (const id of ['places', 'camera-tools', 'gesture', 'ride', 'gum-tree', 'selection']) $(id).hidden = true;
   $('visit-actions').hidden = false;
   $('model-preview').hidden = false;
   $('preview-status').textContent = '当前浏览器无法运行互动 3D，正在显示模型鸟瞰。';
